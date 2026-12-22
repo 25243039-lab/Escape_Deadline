@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Escape the Deadline - a 2D cartoon escape-room adventure game. Find your study gear, solve puzzles, dodge distractions and submit your assignment before the 15-minute timer runs out!">
+<meta name="theme-color" content="#1b1233">
+<title>Escape the Deadline</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===================== GAME CANVAS ===================== -->
+  <canvas id="game" aria-label="Escape the Deadline game view"></canvas>
+
+  <!-- ===================== HUD ===================== -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-chips">
+        <div class="chip chip-level"><span class="chip-label">LEVEL</span><span id="hud-level">1/5</span></div>
+        <div class="chip chip-timer" id="hud-timer-chip"><span class="chip-label">TIME</span><span id="hud-timer">15:00</span></div>
+        <div class="chip chip-score"><span class="chip-label">SCORE</span><span id="hud-score">0</span></div>
+        <div class="chip chip-items"><span class="chip-label">ITEMS</span><span id="hud-items">0/0</span></div>
+      </div>
+      <div class="hud-buttons">
+        <button id="btn-mute" class="icon-btn" title="Mute / unmute (M)" aria-label="Toggle sound">&#128266;</button>
+        <button id="btn-pause" class="icon-btn" title="Pause (Esc)" aria-label="Pause game">&#10074;&#10074;</button>
+      </div>
+    </div>
+
+    <div class="hud-objectives">
+      <div class="obj-head">
+        <span class="obj-room" id="obj-room-name">Messy Room</span>
+        <span class="obj-progress" id="obj-progress">0%</span>
+      </div>
+      <div class="progress-track"><div id="progress-fill"></div></div>
+      <ul id="objective-list"></ul>
+    </div>
+
+    <div class="minimap-wrap">
+      <canvas id="minimap" width="220" height="150"></canvas>
+      <div class="minimap-label">MAP</div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <div id="level-banner" class="level-banner"></div>
+  </div>
+
+  <!-- ===================== TOUCH CONTROLS ===================== -->
+  <div id="touch-controls" class="hidden">
+    <div class="dpad">
+      <button class="dpad-btn up" data-move="up" aria-label="Move up">&#9650;</button>
+      <button class="dpad-btn left" data-move="left" aria-label="Move left">&#9664;</button>
+      <button class="dpad-btn right" data-move="right" aria-label="Move right">&#9654;</button>
+      <button class="dpad-btn down" data-move="down" aria-label="Move down">&#9660;</button>
+    </div>
+    <button class="touch-interact" id="touch-interact" aria-label="Interact">USE</button>
+  </div>
+
+  <!-- ===================== MAIN MENU ===================== -->
+  <section id="screen-menu" class="screen menu-screen active">
+    <div class="menu-inner">
+      <div class="logo-wrap">
+        <div class="logo-kicker">A 2.5D CARTOON ESCAPE ROOM</div>
+        <h1 class="logo">ESCAPE THE <span>DEADLINE</span></h1>
+        <div class="logo-sub">15 minutes. 5 rooms. One assignment to submit.</div>
+      </div>
+
+      <div class="menu-buttons">
+        <button id="btn-start" class="btn btn-primary btn-xl">&#9654; START GAME</button>
+        <button id="btn-continue" class="btn btn-accent btn-xl hidden">&#8635; CONTINUE</button>
+        <div class="menu-row">
+          <button id="btn-howto" class="btn btn-blue">&#128214; HOW TO PLAY</button>
+          <button id="btn-levels" class="btn btn-purple">&#127918; LEVEL SELECT</button>
+          <button id="btn-sound-menu" class="btn btn-ghost">&#128266; SOUND: ON</button>
+        </div>
+      </div>
+
+      <div class="menu-footer">
+        <div class="stat-pill">&#127942; BEST SCORE: <span id="menu-best">—</span></div>
+        <div class="stat-pill">&#127775; RATING: <span id="menu-rating">—</span></div>
+        <div class="stat-pill">&#128193; LEVELS UNLOCKED: <span id="menu-unlocked">1/5</span></div>
+      </div>
+      <div class="menu-hint">Move: WASD / Arrows &nbsp;&bull;&nbsp; Interact: SPACE &nbsp;&bull;&nbsp; Pause: ESC</div>
+    </div>
+  </section>
+
+  <!-- ===================== HOW TO PLAY ===================== -->
+  <section id="screen-howto" class="screen">
+    <div class="panel">
+      <h2 class="panel-title">HOW TO PLAY</h2>
+      <div class="howto-grid">
+        <div class="howto-card">
+          <div class="howto-icon">&#127918;</div>
+          <h3>Controls</h3>
+          <p><b>WASD</b> or <b>Arrow keys</b> to walk around the room.</p>
+          <p><b>SPACE</b> / <b>E</b> to pick up items, talk to puzzles and open doors.</p>
+          <p><b>ESC</b> or <b>P</b> to pause. <b>M</b> toggles sound.</p>
+          <p>On phones and tablets, use the on-screen pad and the <b>USE</b> button.</p>
+        </div>
+        <div class="howto-card">
+          <div class="howto-icon">&#128218;</div>
+          <h3>Your Mission</h3>
+          <p>Glowing pickups are study materials and notes. Walk close and press <b>SPACE</b> to grab them.</p>
+          <p>Blue glowing machines hold puzzles. Solve them to unlock doors and earn score.</p>
+          <p>Follow the checklist in the top-left corner and watch the countdown!</p>
+        </div>
+        <div class="howto-card">
+          <div class="howto-icon">&#128241;</div>
+          <h3>Dodge Distractions</h3>
+          <p>Phones, social feeds, games and loud noise patrol the rooms with a <b>red danger ring</b>.</p>
+          <p>Touching one <b>costs time</b>, shakes the screen and hurts your Focus score.</p>
+          <p>Wait for them to pass, then slip around them.</p>
+        </div>
+        <div class="howto-card">
+          <div class="howto-icon">&#127942;</div>
+          <h3>Scoring (100 pts)</h3>
+          <p><b>25</b> — items collected &nbsp; <b>25</b> — puzzles solved</p>
+          <p><b>20</b> — levels cleared &nbsp; <b>20</b> — time remaining</p>
+          <p><b>10</b> — avoiding distractions</p>
+          <p>Aim for the <b>S</b> rating, Deadline Crusher!</p>
+        </div>
+      </div>
+      <div class="panel-buttons">
+        <button id="btn-howto-back" class="btn btn-primary btn-wide">&#8592; BACK TO MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LEVEL SELECT ===================== -->
+  <section id="screen-levels" class="screen">
+    <div class="panel">
+      <h2 class="panel-title">LEVEL SELECT</h2>
+      <p class="panel-sub">Clear a level to unlock the next one. Starting later gives you the matching share of the 15-minute clock.</p>
+      <div id="level-grid" class="level-grid"></div>
+      <div class="panel-buttons">
+        <button id="btn-levels-back" class="btn btn-primary btn-wide">&#8592; BACK TO MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PAUSE ===================== -->
+  <section id="screen-pause" class="screen">
+    <div class="panel panel-small">
+      <h2 class="panel-title">PAUSED</h2>
+      <p class="panel-sub">Take a breath. The deadline is not going anywhere.</p>
+      <div class="pause-stats" id="pause-stats"></div>
+      <div class="stack-buttons">
+        <button id="btn-resume" class="btn btn-primary btn-wide">&#9654; RESUME</button>
+        <button id="btn-restart-level" class="btn btn-blue btn-wide">&#8635; RESTART LEVEL</button>
+        <button id="btn-pause-mute" class="btn btn-ghost btn-wide">&#128266; SOUND: ON</button>
+        <button id="btn-pause-menu" class="btn btn-danger btn-wide">&#8962; QUIT TO MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LEVEL COMPLETE ===================== -->
+  <section id="screen-complete" class="screen">
+    <div class="panel panel-small">
+      <div class="complete-badge">&#127881;</div>
+      <h2 class="panel-title" id="complete-title">LEVEL COMPLETE!</h2>
+      <p class="panel-sub" id="complete-sub">You cleared the room.</p>
+      <div class="result-rows" id="complete-stats"></div>
+      <div class="stack-buttons">
+        <button id="btn-next" class="btn btn-primary btn-xl">NEXT ROOM &#8594;</button>
+        <button id="btn-complete-menu" class="btn btn-ghost btn-wide">&#8962; MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== GAME OVER ===================== -->
+  <section id="screen-gameover" class="screen">
+    <div class="panel panel-small">
+      <div class="complete-badge over">&#9200;</div>
+      <h2 class="panel-title danger">TIME'S UP!</h2>
+      <p class="panel-sub" id="gameover-sub">The deadline passed and the assignment window closed...</p>
+      <div class="result-rows" id="gameover-stats"></div>
+      <div class="stack-buttons">
+        <button id="btn-retry" class="btn btn-primary btn-xl">&#8635; TRY AGAIN</button>
+        <button id="btn-gameover-menu" class="btn btn-ghost btn-wide">&#8962; MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== VICTORY ===================== -->
+  <section id="screen-victory" class="screen">
+    <div class="panel panel-victory">
+      <div class="complete-badge win">&#127891;</div>
+      <h2 class="panel-title shine">ASSIGNMENT SUBMITTED!</h2>
+      <p class="panel-sub" id="victory-sub">You beat the deadline!</p>
+      <div class="victory-rating">
+        <div class="rating-letter" id="victory-rating">S</div>
+        <div class="rating-text" id="victory-rating-text">Deadline Crusher</div>
+      </div>
+      <div class="result-rows" id="victory-stats"></div>
+      <div class="victory-total">
+        <span>FINAL SCORE</span>
+        <strong id="victory-score">0</strong><span class="out-of">/ 100</span>
+      </div>
+      <div class="victory-best" id="victory-best"></div>
+      <div class="stack-buttons">
+        <button id="btn-again" class="btn btn-primary btn-xl">&#8635; PLAY AGAIN</button>
+        <button id="btn-victory-menu" class="btn btn-ghost btn-wide">&#8962; MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PUZZLE MODAL ===================== -->
+  <div id="puzzle-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" id="puzzle-card">
+      <div class="modal-head">
+        <div class="modal-title" id="puzzle-title">PUZZLE</div>
+        <button id="puzzle-close" class="x-btn" aria-label="Close puzzle">&#10005;</button>
+      </div>
+      <div class="modal-body" id="puzzle-body"></div>
+      <div class="modal-feedback" id="puzzle-feedback"></div>
+    </div>
+  </div>
+
+  <!-- ===================== FADE OVERLAY ===================== -->
+  <div id="fade"></div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/particles.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/player.js"></script>
+<script src="js/puzzles.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
